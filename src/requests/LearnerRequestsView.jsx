@@ -1,5 +1,5 @@
 import React, {
-  useCallback, useEffect, useMemo, useState,
+  useCallback, useEffect, useMemo, useRef, useState,
 } from 'react';
 import PropTypes from 'prop-types';
 import { useParams } from 'react-router-dom';
@@ -80,6 +80,9 @@ const LearnerRequestsView = ({ lockedType }) => {
   const isCreateOpen = modal === 'new-request';
   // Shape: { request, kind: 'delete' | 'withdraw' }
   const [confirmAction, setConfirmAction] = useState(null);
+  const [actionStatus, setActionStatus] = useState('');
+  const newRequestButtonRef = useRef(null);
+  const confirmTriggerRef = useRef(null);
   const [confirmSubmitting, setConfirmSubmitting] = useState(false);
   const [confirmError, setConfirmError] = useState('');
 
@@ -123,7 +126,7 @@ const LearnerRequestsView = ({ lockedType }) => {
           variant="outline-danger"
           size="sm"
           block
-          onClick={() => setConfirmAction({ request: req, kind: 'delete' })}
+          onClick={(event) => { confirmTriggerRef.current = event.currentTarget; setConfirmAction({ request: req, kind: 'delete' }); }}
           aria-label={actionLabel('Delete')}
         >
           Delete
@@ -141,7 +144,7 @@ const LearnerRequestsView = ({ lockedType }) => {
             variant="outline-primary"
             size="sm"
             block
-            onClick={() => setConfirmAction({ request: req, kind: 'withdraw' })}
+            onClick={(event) => { confirmTriggerRef.current = event.currentTarget; setConfirmAction({ request: req, kind: 'withdraw' }); }}
             aria-label={actionLabel('Withdraw')}
           >
             Withdraw
@@ -156,7 +159,7 @@ const LearnerRequestsView = ({ lockedType }) => {
           variant="outline-primary"
           size="sm"
           block
-          onClick={() => setConfirmAction({ request: req, kind: 'withdraw' })}
+          onClick={(event) => { confirmTriggerRef.current = event.currentTarget; setConfirmAction({ request: req, kind: 'withdraw' }); }}
           aria-label={actionLabel('Withdraw')}
         >
           Withdraw
@@ -235,9 +238,19 @@ const LearnerRequestsView = ({ lockedType }) => {
   ], [renderActions]);
   /* eslint-enable react/no-unstable-nested-components, react/prop-types */
 
+  // The confirm dialog is only mounted while open, so focus goes back to the
+  // button that opened it, or to New request if that row is gone.
+  const restoreFocus = () => {
+    setTimeout(() => {
+      const trigger = confirmTriggerRef.current;
+      (trigger?.isConnected ? trigger : newRequestButtonRef.current)?.focus();
+    });
+  };
+
   const closeConfirm = () => {
     setConfirmAction(null);
     setConfirmError('');
+    restoreFocus();
   };
 
   const submitConfirm = async () => {
@@ -250,6 +263,7 @@ const LearnerRequestsView = ({ lockedType }) => {
       } else {
         await deleteRequest(request.id, request.request_type_label);
       }
+      setActionStatus(kind === 'withdraw' ? 'Withdrawal sent for review.' : 'Request deleted.');
       closeConfirm();
       fetchData({ pageIndex: 0 });
     } catch (err) {
@@ -277,6 +291,7 @@ const LearnerRequestsView = ({ lockedType }) => {
   return (
     <Container className="py-3">
       <div role="status" className="sr-only">{`${count} ${count === 1 ? 'request' : 'requests'}`}</div>
+      <div role="status" className="sr-only">{actionStatus}</div>
       {error && (
         <Alert variant="danger" dismissible onClose={() => setError('')}>
           {error}
@@ -385,6 +400,7 @@ const LearnerRequestsView = ({ lockedType }) => {
 
       <div className="d-flex mb-3">
         <Button
+          ref={newRequestButtonRef}
           variant="primary"
           size="sm"
           iconBefore={Add}
@@ -507,6 +523,7 @@ const LearnerRequestsView = ({ lockedType }) => {
         lockedType={lockedType || null}
         onSuccess={() => {
           closeModal();
+          setActionStatus('Request submitted.');
           fetchData({ pageIndex: 0 });
         }}
       />
