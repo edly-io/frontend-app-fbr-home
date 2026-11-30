@@ -12,7 +12,7 @@ const InstructorRequestsView = ({ lockedType }) => {
       <LearnerRequestsView lockedType={lockedType} />
       {lockedType === REQUEST_TYPE.LEAVE && (
         <Container className="pb-5">
-          <SessionLeavesPanel programKey={programId || ''} />
+          <SessionLeavesPanel programKey={programId || ''} headingLevel={2} />
         </Container>
       )}
     </>

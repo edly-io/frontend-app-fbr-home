@@ -606,6 +606,8 @@ const CreateRequestModal = ({
       )}
       {error && <Alert variant="danger" className="mb-3">{error}</Alert>}
 
+      <p className="small text-muted mb-3">Fields marked with * are required.</p>
+
       {/* Request type selector — hidden when opened from a specific tab */}
       {!lockedType && (
         <Form.Group className="mb-3">

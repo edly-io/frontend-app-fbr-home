@@ -1,6 +1,11 @@
 import { defineMessages } from '@edx/frontend-platform/i18n';
 
 const messages = defineMessages({
+  requiredNote: {
+    id: 'sessions.dashboard.feedback.requiredNote',
+    defaultMessage: 'Questions marked with * are required.',
+    description: 'Note above the feedback questions explaining the required marker.',
+  },
   answerRequired: { id: 'sessions.feedback.answerRequired', defaultMessage: 'This question is required.' },
   submitError: { id: 'sessions.feedback.submitError', defaultMessage: 'We could not submit your feedback. Please try again.' },
   modalTitle: { id: 'sessions.feedback.modalTitle', defaultMessage: 'Submit feedback' },

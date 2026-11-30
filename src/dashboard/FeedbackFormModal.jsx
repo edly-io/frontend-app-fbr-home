@@ -169,13 +169,18 @@ const FeedbackFormModal = ({
 
           {submitError && <Alert variant="danger">{submitError}</Alert>}
 
+          {feedback.questions.some(question => question.required) && (
+            <p className="small text-muted">{intl.formatMessage(messages.requiredNote)}</p>
+          )}
+
           {feedback.questions.map((question, index) => {
             const questionId = `instructor-feedback-question-${question.id}`;
             const error = validationErrors[question.id];
             return (
               <Form.Group key={question.id} controlId={questionId} isInvalid={Boolean(error)}>
                 <Form.Label>
-                  {index + 1}. {question.question}{question.required && ' *'}
+                  {index + 1}. {question.question}
+                  {question.required && <span aria-hidden="true"> *</span>}
                 </Form.Label>
 
                 {question.question_type === 'star_rating' && (
@@ -184,6 +189,7 @@ const FeedbackFormModal = ({
                     value={answers[question.id] || ''}
                     onChange={event => updateAnswer(question.id, event.target.value)}
                     isInline
+                    aria-required={question.required || undefined}
                     className="feedback-rating"
                   >
                     {STAR_VALUES.map(value => {
@@ -211,6 +217,7 @@ const FeedbackFormModal = ({
                     value={answers[question.id] || ''}
                     onChange={event => updateAnswer(question.id, event.target.value)}
                     isInvalid={Boolean(error)}
+                    aria-required={question.required || undefined}
                     placeholder={intl.formatMessage(messages.responsePlaceholder)}
                   />
                 )}

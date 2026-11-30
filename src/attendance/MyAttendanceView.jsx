@@ -70,6 +70,14 @@ const COLUMNS = [
   },
 ];
 
+// Choosing a course replaces the table, so the outcome is announced in one status message.
+const attendanceStatusMessage = (courseId, isLoading, count) => {
+  if (!courseId) { return ''; }
+  if (isLoading) { return 'Loading sessions…'; }
+  if (count === 0) { return 'No sessions found yet.'; }
+  return `${count} ${count === 1 ? 'session' : 'sessions'} found.`;
+};
+
 const MyAttendanceView = () => {
   const { programId } = useParams();
 
@@ -180,6 +188,8 @@ const MyAttendanceView = () => {
           placeholder="Select a course…"
         />
       </div>
+
+      <div role="status" className="sr-only">{attendanceStatusMessage(selectedCourseId, rowsLoading, rowCount)}</div>
 
       {!selectedCourseId && (
         <Alert variant="info">Select a course above to see your attendance.</Alert>
